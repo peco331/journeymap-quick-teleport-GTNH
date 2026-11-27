@@ -17,7 +17,7 @@
 
 ## 安装
 
-1. 前置：GTNH 2.9.x（Minecraft 1.7.10），已安装 `journeymap-1.7.10-5.2.23-unlimited`。
+1. 前置：GTNH 2.9.x（已于 2.9.0 / 2.9.2 验证；Minecraft 1.7.10），已安装 `journeymap-1.7.10-5.2.23-unlimited`。
 2. 从 [Releases](../../releases) 下载 `journeymap-quick-teleport-GTNH-<版本>.jar`。
 3. 放入客户端 `mods` 目录，重启游戏。
 
