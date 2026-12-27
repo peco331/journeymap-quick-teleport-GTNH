@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.10"
+
+      - name: Verify metadata, Python tests, and version consistency
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, py_compile, re
+
+          root = pathlib.Path(".")
+          example = json.loads((root / "paths.example.json").read_text(encoding="utf-8"))
+          for key in ("jdk", "serverRoot", "libraryRoot", "clientRoot"):
+              assert key in example and example[key], f"Missing key in paths.example.json: {key}"
+
+          manifest = (root / "manifest.mf").read_text(encoding="utf-8")
+          m = re.search(r"FMLCorePlugin:\s*([A-Za-z0-9_.]+)", manifest)
+          assert m, "Missing FMLCorePlugin in manifest.mf"
+          plugin_path = root / "src" / (m.group(1).replace(".", "/") + ".java")
+          assert plugin_path.is_file(), f"CoreMod class missing: {plugin_path}"
+
+          build_ps1 = (root / "build.ps1").read_text(encoding="utf-8")
+          vm = re.search(r"journeymap-quick-teleport-GTNH-(\d+\.\d+\.\d+)\.jar", build_ps1)
+          assert vm, "Version not found in build.ps1"
+          ver = vm.group(1)
+
+          changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8")
+          assert re.search(rf"^## {re.escape(ver)}\b", changelog, re.M), f"Version {ver} missing in CHANGELOG.md"
+
+          py_files = sorted(p for p in root.rglob("*.py") if ".git" not in p.parts and "build" not in p.parts)
+          for p in py_files:
+              py_compile.compile(str(p), doraise=True)
+          print(f"Metadata & version {ver} verified; {len(py_files)} Python files syntax OK")
+          PY
+
+      - name: Parse PowerShell build and install scripts
+        shell: pwsh
+        run: |
+          foreach ($file in @('build.ps1', 'install.ps1')) {
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile(
+              (Resolve-Path $file).Path, [ref]$null, [ref]$errors
+            ) | Out-Null
+            if ($errors.Count -gt 0) {
+              $errors | ForEach-Object { Write-Error $_ }
+              exit 1
+            }
+            Write-Host "PowerShell AST OK: $file"
+          }
