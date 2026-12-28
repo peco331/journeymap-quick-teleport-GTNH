@@ -7,12 +7,10 @@
 
 ## 功能
 
-在全屏地图（默认 `J` 键）任意位置点击右键弹出菜单：
+在全屏地图（默认 `J` 键）点击右键弹出菜单：
 
-- **传送到此处**：直接执行 `/tp` 并关闭地图，不弹出聊天输入框。
-- **新建导航点**：打开导航点编辑器并填入目标坐标。
-
-菜单标题显示鼠标所指坐标；指向已有导航点时显示导航点名称，并按该导航点高度传送。传送基于 `/tp`，需要当前世界或服务器开放该指令权限。
+- **传送到此处**：向鼠标所指坐标执行 `/tp`（需要 `/tp` 权限）；指向已有导航点时按该导航点高度传送。
+- **新建导航点**：以鼠标所指坐标打开导航点编辑器。
 
 ## 安装
 
@@ -34,6 +32,6 @@
 
 ## English
 
-Adds a right-click menu to JourneyMap's fullscreen map in GT New Horizons (Minecraft 1.7.10, verified on GTNH `2.9.0` and `2.9.2`) with direct `/tp` teleportation and waypoint creation.
+Adds a right-click menu to JourneyMap's fullscreen map in GT New Horizons (Minecraft 1.7.10, verified on GTNH `2.9.0` and `2.9.2`) with `/tp` teleportation and waypoint creation.
 
 Client-side only: download `journeymap-quick-teleport-GTNH-<version>.jar` from [Releases](https://github.com/peco331/journeymap-quick-teleport-GTNH/releases/latest) into `mods/`. Requires `/tp` permission. Licensed under [LGPL-3.0](LICENSE).
